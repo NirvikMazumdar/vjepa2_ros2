@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>vjepa2_ros</name>
+  <version>0.1.0</version>
+  <description>Bounded camera clips and V-JEPA 2 video embeddings for ROS 2.</description>
+  <maintainer email="44067145+NirvikMazumdar@users.noreply.github.com">Nirvik Mazumdar</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>vjepa2_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-pil</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
