@@ -44,7 +44,7 @@ environment outside the colcon workspace.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-sudo apt install python3-venv python3-colcon-common-extensions ros-jazzy-sensor-msgs ros-jazzy-rosidl-default-generators
+sudo apt install python3-venv python3-colcon-common-extensions ros-jazzy-sensor-msgs ros-jazzy-rosidl-default-generators ros-jazzy-ros2launch
 python3 -m venv --system-site-packages ~/venvs/vjepa2
 source ~/venvs/vjepa2/bin/activate
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
@@ -82,6 +82,48 @@ ros2 run vjepa2_ros encode --ros-args \
 After caching the weights, leave out `-p offline:=false`. For NVIDIA inference
 use a CUDA-enabled PyTorch build and `-p device:=cuda`. For a pretrained test
 without a camera, run `PYTHONPATH=vjepa2_ros python examples/offline.py --pretrained`.
+
+## Isaac Sim camera
+
+Follow NVIDIA's [ROS 2 Cameras tutorial](https://docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_series/tutorial_ros2_camera.html)
+to publish an uncompressed RGB8 image on `/rgb`. Use the same ROS domain for
+both processes and press Play. In a separate ROS shell, run
+
+```bash
+ros2 topic info /rgb -v
+ros2 launch vjepa2_ros isaac_rgb.launch.xml
+```
+
+This starts the encoder only. It uses the camera's source timestamps, so it
+works without a separate clock subscription. Override the topic with
+`image_topic:=/front/rgb`. For a cached model and CUDA-enabled PyTorch, use
+
+```bash
+ros2 launch vjepa2_ros isaac_rgb.launch.xml device:=cuda model_id:=facebook/vjepa2-vitl-fpc64-256
+```
+
+Check `ros2 topic echo /vjepa2/embedding --once --no-arr` in another shell.
+Look for the simulated camera frame and advancing timestamps. If images are
+spaced more than 500 ms apart in simulation time, increase `max_gap_ms` to
+cover one frame interval. Keep one encoder per camera and remap the output
+for multi-camera scenes. A rewind starts a fresh comparison.
+
+CI substitutes the demo camera on `/rgb` to exercise this launch file.
+Rendering in Isaac Sim and CUDA throughput require separate hardware tests.
+
+## Example result
+
+The [CPU smoke test](https://github.com/NirvikMazumdar/vjepa2_ros2/actions/runs/52707304146)
+used the same moving square as the offline example. The pretrained encoder
+produced these values on two consecutive clips.
+
+| Input frame indices | Final timestamp | Vector length | Cosine distance |
+|---|---:|---:|---:|
+| 0–7 | 0.7 s | 1,024 | No previous clip |
+| 4–11 | 1.1 s | 1,024 | 0.001960 |
+
+This checks the model and tensor shapes. Real-world retrieval quality and
+throughput require separate benchmarks.
 
 ## Interface
 

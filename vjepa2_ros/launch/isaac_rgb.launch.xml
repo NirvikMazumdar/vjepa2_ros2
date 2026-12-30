@@ -1,0 +1,18 @@
+<launch>
+  <arg name="image_topic" default="/rgb" description="Uncompressed Isaac Sim color image topic"/>
+  <arg name="model_id" default="tiny-random"/>
+  <arg name="device" default="cpu"/>
+  <arg name="offline" default="true"/>
+  <arg name="clip_length" default="8"/>
+  <arg name="stride" default="4"/>
+  <arg name="max_gap_ms" default="500"/>
+  <node pkg="vjepa2_ros" exec="encode" name="vjepa2" output="screen">
+    <remap from="image" to="$(var image_topic)"/>
+    <param name="model_id" value="$(var model_id)"/>
+    <param name="device" value="$(var device)"/>
+    <param name="offline" value="$(var offline)"/>
+    <param name="clip_length" value="$(var clip_length)"/>
+    <param name="stride" value="$(var stride)"/>
+    <param name="max_gap_ms" value="$(var max_gap_ms)"/>
+  </node>
+</launch>

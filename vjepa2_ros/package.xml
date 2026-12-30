@@ -6,6 +6,8 @@
   <maintainer email="44067145+NirvikMazumdar@users.noreply.github.com">Nirvik Mazumdar</maintainer>
   <license>MIT</license>
   <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <exec_depend>launch_xml</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>vjepa2_msgs</exec_depend>

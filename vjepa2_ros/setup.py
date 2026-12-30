@@ -7,6 +7,7 @@ setup(
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/vjepa2_ros"]),
         ("share/vjepa2_ros", ["package.xml"]),
+        ("share/vjepa2_ros/launch", ["launch/isaac_rgb.launch.xml"]),
     ],
     install_requires=["setuptools", "numpy", "Pillow", "torch>=2.6", "transformers==4.57.6"],
     maintainer="Nirvik Mazumdar",

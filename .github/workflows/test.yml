@@ -30,7 +30,7 @@ jobs:
       - name: Install CPU dependencies
         run: |
           apt-get update -qq
-          apt-get install -y --no-install-recommends python3-venv ros-jazzy-sensor-msgs ros-jazzy-rosidl-default-generators
+          apt-get install -y --no-install-recommends python3-venv ros-jazzy-sensor-msgs ros-jazzy-rosidl-default-generators ros-jazzy-ros2launch
           python3 -m venv --system-site-packages /tmp/encoder
           source /tmp/encoder/bin/activate
           python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
@@ -50,9 +50,9 @@ jobs:
           source /tmp/encoder/bin/activate
           python "$(command -v colcon)" build --event-handlers console_direct+
           source install/setup.bash
-          ros2 run vjepa2_ros demo_camera &
+          ros2 run vjepa2_ros demo_camera --ros-args -r image:=/rgb &
           camera=$!
-          ros2 run vjepa2_ros encode &
+          ros2 launch vjepa2_ros isaac_rgb.launch.xml &
           encoder=$!
           trap 'kill "$camera" "$encoder" || true' EXIT
           python examples/verify_ros.py
